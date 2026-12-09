@@ -1,7 +1,7 @@
 # Heine-Borel Theorem for Cuts
 
 This repository is for the results in Section 6 of the paper https://arxiv.org/abs/2602.19003 and
-contains formalization in Rocq (Coq) of an intuitionistic (but not constructive) proof of the following propositions:
+contains formalization in Rocq (Coq) of an intuitionistic proof of the following propositions:
 
 A set $L$ of rational numbers $\mathbb{Q}$ is called a *lowercut* if
 - $\forall a,b : \mathbb{Q}, a < b \land b \in L \to a \in L$.
