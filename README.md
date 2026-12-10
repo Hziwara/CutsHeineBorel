@@ -1,3 +1,8 @@
+# ***Caution***
+
+The current version of the arXiv paper has flaws.
+We will update it soon.
+
 # Heine-Borel Theorem for Cuts
 
 This repository is for the results in Section 6 of the paper https://arxiv.org/abs/2602.19003 and
