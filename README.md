@@ -48,13 +48,13 @@ the conclusion $`a \in \overline{L} \to b \in L`$ means $`a \le x \to b < x`$, i
 So **CovL** says that every point outside all the open intervals $`(q_i, r_i)`$ is outside $`[a,b]`$; that is, the open intervals $`(q_i, r_i)`$ cover the closed interval $`[a,b]`$.
 The same holds for **CovU**.
 
-**Proposition 1** (Heine-Borel theorem for lowercuts; `HeineBorel_LowerCut`).
+**Proposition** (Heine-Borel theorem for lowercuts; `HeineBorel_LowerCut`).
 If **CovL** holds, then there exist finitely many indices $`i_0, \ldots, i_{n-1} \in \iota`$ such that **CovL** holds for the subfamily $`(q_{i_k}, r_{i_k})_{k < n}`$.
 
-By the intuition above, Proposition 1 is classically equivalent to the Heine-Borel theorem for closed intervals.
+By the intuition above, this proposition is classically equivalent to the Heine-Borel theorem for closed intervals.
 The symmetric statement for uppercuts is also proved (`HeineBorel_UpperCut`).
 
-**Proposition 2** (`UpperCut_Covering_of_LowerCut_Covering`, `LowerCut_Covering_of_UpperCut_Covering`).
+**Proposition** (`UpperCut_Covering_of_LowerCut_Covering`, `LowerCut_Covering_of_UpperCut_Covering`).
 **CovL** and **CovU** are equivalent.
 
 The same results for inhabited lowercuts and uppercuts (*lower reals* and *upper reals*) are also proved (`HeineBorel_LR`, `HeineBorel_UR`).
@@ -88,16 +88,7 @@ Think of $`S^+`$ as the points that are certainly in $`S`$, and of $`S^-`$ as th
   \end{aligned}
   ```
 
-**Proposition 3** (`HeineBorelL`).
-If **CovL** holds, then there exist finitely many indices $`i_0, \ldots, i_{n-1} \in \iota`$ such that
-
-```math
-[a,b]_{\mathrm{cut}} \subseteq (q_{i_0}, r_{i_0})_{\mathrm{cut}} \oplus \cdots \oplus (q_{i_{n-1}}, r_{i_{n-1}})_{\mathrm{cut}} .
-```
-
-Proposition 1 and the implication from **CovL** to **CovU** are derived from Proposition 3.
-
-**Proposition 4** (Contraposed Heine-Borel theorem for cuts; `HeineBorel_Contraposed`).
+**Proposition** (Contraposed Heine-Borel theorem for cuts; `HeineBorel_Contraposed`).
 Assume that, for any finitely many indices $`i_0, \ldots, i_{n-1} \in \iota`$,
 
 ```math
@@ -110,7 +101,7 @@ Then there exists a cut $`x`$ such that $`x \in [a,b]_{\mathrm{cut}}^+`$ and $`x
 a \le x, \qquad x \le b, \qquad \text{and} \qquad (q_i < x \to r_i \le x) \land (x < r_i \to x \le q_i) \ \text{ for all } i \in \iota .
 ```
 
-Classically, Proposition 4 says that if no finite subfamily of the open intervals $`(q_i, r_i)`$ covers $`[a,b]`$, then some point of $`[a,b]`$ is covered by none of them; this is the contrapositive of the Heine-Borel theorem.
+Classically, this proposition says that if no finite subfamily of the open intervals $`(q_i, r_i)`$ covers $`[a,b]`$, then some point of $`[a,b]`$ is covered by none of them; this is the contrapositive of the Heine-Borel theorem.
 The cut $`x`$ is constructed explicitly in the proof.
 
 ## Citation
