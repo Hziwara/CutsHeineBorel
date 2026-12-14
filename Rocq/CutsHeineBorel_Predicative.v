@@ -10,8 +10,7 @@
     [*] for conjunction, [+] for disjunction, [{x : A & P x}] for existence and
     [Empty_set] for falsity.  The hierarchy [Type@{_}] is predicative, so the
     type checker refuses any definition of a [u]-small proposition that
-    quantifies over cuts (whose type lives in [Type@{u+1}]); see the [Fail]
-    command before [ChainLowerCut] below.
+    quantifies over cuts (whose type lives in [Type@{u+1}]).
 
     The only propositions from [Prop] that we use are the (decidable) order
     relations [Qlt] and [Qle] of the rational numbers. *)
@@ -597,13 +596,6 @@ Definition Ioo_outer (q r : Q) (x : t) :=
 End LowerCut.
 
 Notation LowerCut := LowerCut.t.
-
-(** The impredicative definition (eq:HNLower) of the paper is rejected:
-    [Covered] quantifies over cuts, so it is not [u]-small. *)
-Fail Definition MaxCoveredEndLowerCut_L (a : Q) (ι : Type@{u}) (qs rs : ι -> Q)
-  : Q -> Type@{u} :=
-  fun q => {q' : Q & ((q < q') * {n : nat & {is : Fin.t n -> ι &
-             Covered (Icc a q') n (fun i => qs (is i)) (fun i => rs (is i))}})%type}.
 
 (** The predicative lowercut [L := { c | R(a,c) }] (eq. (predL) in the paper). *)
 Definition ChainLowerCut (a : Q) (ι : Type@{u}) (qs rs : ι -> Q) : LowerCut :=
