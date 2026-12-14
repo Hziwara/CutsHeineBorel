@@ -849,3 +849,107 @@ Proof.
   intro hIoo. 
   exact (Hcov (UR.toUpperCut r) hIoo).
 Qed.
+
+(** * Contraposed Heine-Borel theorem for cuts (Theorem 41 of the paper),
+      impredicative proof *)
+
+Fixpoint fin_append {A} {n m : nat} : (Fin.t n -> A) -> (Fin.t m -> A) -> Fin.t (n + m) -> A :=
+  match n as k return (Fin.t k -> A) -> (Fin.t m -> A) -> Fin.t (k + m) -> A with
+  | O => fun _ t => t
+  | S n' => fun s t => fin_snoc (fin_append (fun i => s (Fin.FS i)) t) (s Fin.F1)
+  end.
+
+Lemma CSet_subset_refl {A} (s : CSet A) : CSet_subset s s.
+Proof. split; intros x hx; exact hx. Qed.
+
+Lemma CSet_union_empty_subset {A} (s : CSet A) :
+  CSet_subset (CSet_union CSet_empty s) s.
+Proof.
+  split.
+  - intros x [h _]. exact (h I).
+  - intros x hx. split; [exact I|exact hx].
+Qed.
+
+Lemma CSet_union_swap {A} (s t u : CSet A) :
+  CSet_subset (CSet_union (CSet_union s t) u) (CSet_union (CSet_union s u) t).
+Proof.
+  split.
+  - intros x [h1 h2]. split.
+    + intros [hs hu]. exact (proj1 (h2 hu) hs).
+    + intros ht. split.
+      * intros hs. exact (h1 (conj hs ht)).
+      * intros hu. exact (proj2 (h2 hu) ht).
+  - intros x [[hs ht] hu]. split; [split|]; assumption.
+Qed.
+
+Lemma FinUnion_append {A ι} (f : ι -> CSet A) :
+  forall n m (F : Fin.t n -> ι) (G : Fin.t m -> ι),
+    CSet_subset (CSet_union (CSet_FinUnion (fun i => f (F i))) (CSet_FinUnion (fun i => f (G i))))
+                (CSet_FinUnion (fun i => f (fin_append F G i))).
+Proof.
+  induction n as [|n IH]; intros m F G.
+  - exact (CSet_union_empty_subset _).
+  - eapply CSet_subset_trans; [apply CSet_union_swap|].
+    apply CSet_union_mono; [|apply CSet_subset_refl].
+    exact (IH m (fun i => F (Fin.FS i)) G).
+Qed.
+
+Lemma Covered_append {s t : CSet Cuts} {ι} {qs rs : ι -> Q} {n m}
+      {F : Fin.t n -> ι} {G : Fin.t m -> ι} :
+  Covered s n (fun i => qs (F i)) (fun i => rs (F i)) ->
+  Covered t m (fun i => qs (G i)) (fun i => rs (G i)) ->
+  Covered (CSet_union s t) (n + m)%nat
+          (fun i => qs (fin_append F G i)) (fun i => rs (fin_append F G i)).
+Proof.
+  intros hs ht. unfold Covered in *.
+  eapply CSet_subset_trans; [exact (CSet_union_mono hs ht)|].
+  exact (FinUnion_append (fun j => Ioo (qs j) (rs j)) n m F G).
+Qed.
+
+(** If [d <= c], then [[a,b] ⊆ [a,c] ⊕ [d,b]]. *)
+Lemma Icc_sub_Icc_union_overlap (a b c d : Q) (h : d <= c) :
+  CSet_subset (Icc a b) (CSet_union (Icc a c) (Icc d b)).
+Proof.
+  eapply CSet_subset_trans; [exact (Icc_sub_Icc_union a c b)|].
+  apply CSet_union_mono; [apply CSet_subset_refl|].
+  exact (Icc_mono_left _ _ _ h).
+Qed.
+
+(** The cut [x := (L, U)], where [L] is (eq:HNLower) and [U] is (eq:HNUpper) in the
+    paper.  Both quantify over cuts (through [Covered]): this is impredicative. *)
+Definition MaxCoveredEndCut (a b : Q) (ι : Type) (qs rs : ι -> Q)
+           (h : forall (n : nat) (is : Fin.t n -> ι),
+               ~ Covered (Icc a b) n (fun i => qs (is i)) (fun i => rs (is i))) : Cuts.
+Proof.
+  refine {|
+    Cuts.L := LowerCut.L (MaxCoveredEndLowerCut a ι qs rs) ;
+    Cuts.U := UpperCut.U (MaxCoveredEndUpperCut b ι qs rs) ;
+    Cuts.lower := LowerCut.lower (MaxCoveredEndLowerCut a ι qs rs) ;
+    Cuts.upper := UpperCut.upper (MaxCoveredEndUpperCut b ι qs rs) ;
+    Cuts.open_L := LowerCut.open_L (MaxCoveredEndLowerCut a ι qs rs) ;
+    Cuts.open_U := UpperCut.open_U (MaxCoveredEndUpperCut b ι qs rs)
+  |}.
+  intros x [c [hxc [n [F hF]]]] y [d [hdy [m [G hG]]]].
+  destruct (Qlt_le_dec x y) as [hlt|hle]; [exact hlt|].
+  exfalso.
+  assert (hdc : d <= c).
+  { apply Qlt_le_weak. eapply Qlt_trans; [exact hdy|]. eapply Qle_lt_trans; [exact hle|exact hxc]. }
+  apply (h (n + m)%nat (fin_append F G)).
+  eapply Covered_mono; [exact (Covered_append hF hG)|].
+  exact (Icc_sub_Icc_union_overlap a b c d hdc).
+Defined.
+
+Theorem HeineBorel_Contraposed (a b : Q) (ι : Type) (qs rs : ι -> Q)
+  (h : forall (n : nat) (is : Fin.t n -> ι),
+      ~ Covered (Icc a b) n (fun i => qs (is i)) (fun i => rs (is i))) :
+  exists x : Cuts, inner (Icc a b) x /\ (forall i, outer (Ioo (qs i) (rs i)) x).
+Proof.
+  exists (MaxCoveredEndCut a b ι qs rs h).
+  split.
+  - split.
+    + exact (MaxCoveredEndLowerCut_ge a ι qs rs).
+    + exact (MaxCoveredEndUpperCut_le b ι qs rs).
+  - intros i. split.
+    + exact (outer_MaxCoveredEndLowerCut a ι qs rs i).
+    + exact (outer_MaxCoveredEndUpperCut b ι qs rs i).
+Qed.
