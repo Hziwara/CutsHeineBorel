@@ -1,9 +1,8 @@
-# ***Caution***
-
-The current version of the arXiv paper has flaws.
-We will update it soon.
-
 # Heine-Borel Theorem for Cuts
+
+The contents of this repository are a formalization of the results in Sections 6 and 7 of [the following paper](https://arxiv.org/abs/2602.19003):
+
+Kasaura, Kazumi. "Compactness in Constructive Mathematics via Affine Logic." *arXiv preprint arXiv:2602.19003* (2026).
 
 This repository contains formalization in Rocq (Coq) of intuitionistic proofs (without the law of excluded middle) of the following propositions, both in an impredicative style and in a predicative style (see [Files](#files)).
 
